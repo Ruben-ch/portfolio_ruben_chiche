@@ -23,17 +23,126 @@
     <script nomodule="" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <style>
-        /* --- Variante « homelab » de la mise en page mission : accent vert, pas de photo --- */
-        :root { --db-rouge: #2ea44f; --db-rouge-fonce: #1f7a3a; }
+        /* ===== Homelab : variante de la mise en page mission, au niveau graphique du schéma ===== */
+        :root { --db-rouge: #2ea44f; --db-rouge-fonce: #1f7a3a; --nuit: #0d1712; --nuit-2: #13241a; --nuit-bord: #2b4a36; --vert-led: #2ee66b; }
+
+        /* En-tête : grille lumineuse animée */
         .m-hero {
+            overflow: hidden;
             background-image:
-                radial-gradient(circle at 85% 20%, rgba(46, 164, 79, 0.35), transparent 45%),
-                linear-gradient(120deg, #0f1c14 0%, #14281c 55%, #1b3a28 100%);
+                radial-gradient(circle at 85% 20%, rgba(46, 164, 79, 0.38), transparent 45%),
+                radial-gradient(circle at 10% 110%, rgba(76, 201, 240, 0.18), transparent 40%),
+                linear-gradient(120deg, #0b1610 0%, #11241a 55%, #183626 100%);
+        }
+        .m-hero::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image: radial-gradient(rgba(143, 214, 166, 0.22) 1px, transparent 1.2px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 100%);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 100%);
+        }
+        .m-hero::after {
+            content: ''; position: absolute; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none;
+            background: linear-gradient(transparent, rgba(46, 230, 107, 0.08), transparent);
+            animation: hl-scan 7s linear infinite;
+        }
+        .m-hero__inner { position: relative; z-index: 1; }
+        .hl-statut {
+            display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px 14px; padding: 5px 12px;
+            border-radius: 50px; background: rgba(46, 230, 107, 0.12); border: 1px solid rgba(46, 230, 107, 0.35);
+            color: #b9f5cc; font-size: 0.8rem; font-weight: 600; vertical-align: middle;
+        }
+        .hl-hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+        .hl-hero-tags span {
+            padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06); color: #e6efe9; font-size: 0.82rem; font-weight: 600;
         }
 
-        /* 4 chiffres clés sur une seule ligne en bureau */
-        .m-chiffres { grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); }
-        .m-chiffres div { padding: 20px 16px; }
+        /* Voyants */
+        .hl-led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vert-led);
+            box-shadow: 0 0 8px var(--vert-led); animation: hl-led 2.4s ease-in-out infinite; flex: 0 0 auto; }
+        .hl-led--v { background: #c792ea; box-shadow: 0 0 8px #c792ea; }
+
+        /* Chiffres clés : tuiles sombres façon tableau de bord */
+        .hl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(118px, 100%), 1fr)); gap: 10px; margin-top: 8px; }
+        .hl-kpi { background: var(--nuit); border: 1px solid var(--nuit-bord); border-radius: 10px; padding: 14px 14px 12px;
+            display: flex; flex-direction: column; gap: 4px; }
+        .hl-kpi__lbl { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.12em; text-transform: uppercase; color: #8fd6a6; }
+        .hl-kpi strong { font-size: clamp(1.6rem, calc(1rem + 1.2vw), 2.1rem); line-height: 1.1; color: #f2f7f3;
+            text-shadow: 0 0 18px rgba(46, 230, 107, 0.35); font-variant-numeric: tabular-nums; }
+        .hl-kpi > span:last-child { font-size: 0.85rem; color: #8aa595; line-height: 1.35; }
+
+        /* Services */
+        .hl-groupe { font-size: 0.75rem !important; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--db-rouge-fonce) !important; margin: 22px 0 10px !important; }
+        .hl-groupe:first-of-type { margin-top: 0 !important; }
+        .hl-svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+        .hl-svc__item { position: relative; background: #fff; border: 1px solid var(--filet); border-radius: 10px; padding: 14px 16px;
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+        .hl-svc__item:hover { border-color: var(--db-rouge); box-shadow: 0 10px 24px -14px rgba(46,164,79,.6); transform: translateY(-2px); }
+        .hl-svc__top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .hl-svc__top strong { color: var(--encre); font-size: 0.98rem; }
+        .hl-svc__top .hl-led { margin-left: auto; }
+        .hl-svc__item p { margin: 0 !important; font-size: 0.88rem; line-height: 1.5 !important; }
+        .hl-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--nuit); color: #8fd6a6;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .hl-pill--clair { background: #eef6f0; color: var(--db-rouge-fonce); text-transform: none; letter-spacing: 0; font-size: 0.78rem; padding: 4px 10px; }
+        .hl-pill--todo { background: #fff4e5; color: #b5651d; }
+
+        /* Applications : cartes façon fenêtre */
+        .hl-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+        .hl-app { border-radius: 12px; overflow: hidden; border: 1px solid var(--filet); background: #fff;
+            box-shadow: 0 18px 36px -26px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+        .hl-app__barre { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--nuit); color: #8aa595; font-size: 0.78rem; }
+        .hl-dots { display: inline-flex; gap: 5px; }
+        .hl-dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a5244; }
+        .hl-dots i:first-child { background: #ff6b6b; } .hl-dots i:nth-child(2) { background: #ffb347; } .hl-dots i:nth-child(3) { background: #2ee66b; }
+        .hl-app__url { font-family: 'Courier New', monospace; color: #b9d6c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hl-app__etat { white-space: nowrap; }
+        .hl-app__etat { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: #8fd6a6; font-weight: 600; }
+        .hl-app__corps { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+        .hl-app__tag { margin: 0 0 4px !important; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--db-rouge-fonce); }
+        .hl-app h3 { font-size: 1.3rem !important; margin-bottom: 12px !important; }
+        .hl-app ul { margin: 0 0 16px; padding-left: 18px; }
+        .hl-app li { margin-bottom: 8px; line-height: 1.55; font-size: 0.93rem; }
+        .hl-app li::marker { color: var(--db-rouge); }
+        .hl-app__techs { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* Sauvegardes / surveillance : tuiles aux couleurs de la légende du schéma */
+        .hl-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; }
+        .hl-tuile { --c: #2ea44f; position: relative; background: #fff; border: 1px solid var(--filet); border-radius: 12px; padding: 18px; overflow: hidden; }
+        .hl-tuile::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+        .hl-tuile--v { --c: #c792ea; } .hl-tuile--c { --c: #4cc9f0; } .hl-tuile--g { --c: #2ea44f; } .hl-tuile--o { --c: #ffb347; }
+        .hl-ico { width: 34px; height: 34px; padding: 7px; border-radius: 9px; background: var(--nuit); stroke: var(--c); stroke-width: 1.8;
+            fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 45%, transparent)); }
+        .hl-tuile__etat { margin: 12px 0 2px !important; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--encre); }
+        .hl-tuile h3 { font-size: 1.05rem !important; margin-bottom: 6px !important; }
+        .hl-tuile p:last-child { font-size: 0.9rem; line-height: 1.55 !important; }
+
+        /* Frise d'exploitation : pastilles lumineuses */
+        .hl-etapes li::before { box-shadow: 0 0 0 4px rgba(46,164,79,.15), 0 0 12px rgba(46,230,107,.45); }
+
+        /* Prochaines étapes : liste à cocher */
+        .hl-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+        .hl-todo li { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start;
+            padding: 16px 18px; border: 1px dashed #d8dde2; border-radius: 10px; background: #fafbfc; }
+        .hl-case { width: 20px; height: 20px; margin-top: 2px; border-radius: 5px; border: 2px solid #b8c2cc; }
+        .hl-todo strong { color: var(--encre); }
+        .hl-todo p { margin: 4px 0 0 !important; font-size: 0.92rem; line-height: 1.55 !important; }
+        @media (max-width: 600px) { .hl-todo li { grid-template-columns: auto 1fr; } .hl-todo .hl-pill { grid-column: 2; justify-self: start; } }
+
+        /* Fiche projet sombre, assortie au schéma */
+        .hl-fiche { background: var(--nuit) !important; border-top-color: var(--vert-led) !important;
+            box-shadow: 0 18px 40px -22px rgba(0,0,0,.55) !important; }
+        .hl-fiche h2 { display: flex; align-items: center; gap: 8px; color: #8fd6a6 !important; }
+        .hl-fiche dt { color: #5f7d69 !important; }
+        .hl-fiche dd { color: #e6efe9 !important; }
+        .hl-fiche .m-retour { color: #7cffb2 !important; }
+
+        @keyframes hl-led { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+        @keyframes hl-scan { from { transform: translateY(0); } to { transform: translateY(560px); } }
+        @media (prefers-reduced-motion: reduce) { .m-hero::after { display: none; } .hl-led { animation: none !important; } }
 
         /* --- Schéma animé de l'infrastructure (inspiré de la vue Réseau de FOYER) --- */
         .infra-wrap { margin-top: 6px; }
@@ -139,9 +248,10 @@
             <nav class="m-fil" aria-label="Fil d'Ariane">
                 <a href="../realisations_pro.html#personnels">Réalisations</a><span aria-hidden="true">/</span><span>Projets personnels</span>
             </nav>
-            <p class="m-surtitre">Projet personnel · Infrastructure</p>
+            <p class="m-surtitre">Projet personnel · Infrastructure</p><span class="hl-statut"><i class="hl-led"></i>9 services en ligne</span>
             <h1>Homelab : mon infrastructure à la maison</h1>
             <p class="m-chapo">Un mini PC transformé en serveur de virtualisation Proxmox : DNS filtrant, VPN, une dizaine de services conteneurisés, une supervision avec alertes sur mon téléphone et un tableau de bord fait maison affiché sur une tablette.</p>
+            <div class="hl-hero-tags"><span>Proxmox VE 9.2</span><span>LXC</span><span>Docker</span><span>Tailscale</span><span>AdGuard Home</span><span>Node.js</span></div>
         </div>
     </header>
 
@@ -152,12 +262,12 @@
                 <header><span class="m-num">01</span><h2>En bref</h2></header>
                 <p>Mon homelab est l'infrastructure que j'administre chez moi, en dehors de l'école et de l'entreprise. Un mini PC <strong>Dell OptiPlex 3000</strong> (client léger) y fait tourner l'hyperviseur <strong>Proxmox VE</strong>, qui héberge des conteneurs LXC et une machine virtuelle Docker.</p>
                 <p>J'y pratique au quotidien la virtualisation, le DNS, les VPN, les sauvegardes, la supervision matérielle et le déploiement d'applications, dont deux que j'ai développées moi-même.</p>
-                <dl class="m-chiffres">
-                    <div><dt>9</dt><dd>services en production</dd></div>
-                    <div><dt>3</dt><dd>machines virtualisées (2 LXC, 1 VM)</dd></div>
-                    <div><dt>+2 Go</dt><dd>de RAM libérés sur la VM après optimisation</dd></div>
-                    <div><dt>03:00</dt><dd>sauvegarde automatique chaque nuit</dd></div>
-                </dl>
+                <div class="hl-kpis">
+                    <div class="hl-kpi"><span class="hl-kpi__lbl"><i class="hl-led"></i>Services</span><strong>9</strong><span>en production</span></div>
+                    <div class="hl-kpi"><span class="hl-kpi__lbl"><i class="hl-led"></i>Machines</span><strong>3</strong><span>virtualisées : 2 LXC, 1 VM</span></div>
+                    <div class="hl-kpi"><span class="hl-kpi__lbl"><i class="hl-led"></i>Optimisation</span><strong>+2 Go</strong><span>de RAM libérés sur la VM</span></div>
+                    <div class="hl-kpi"><span class="hl-kpi__lbl"><i class="hl-led hl-led--v"></i>Sauvegarde</span><strong>03:00</strong><span>automatique chaque nuit</span></div>
+                </div>
             </section>
             <section class="m-section">
                 <header><span class="m-num">02</span><h2>Architecture</h2></header>
@@ -175,40 +285,59 @@
             </section>
             <section class="m-section">
                 <header><span class="m-num">03</span><h2>Les services</h2></header>
-                <ul class="m-points">
-                    <li><strong>AdGuard Home</strong><span>DNS du réseau et filtrage des publicités et traqueurs, dans un conteneur LXC dédié.</span></li>
-                    <li><strong>Tailscale</strong><span>VPN mesh chiffré : accès à distance aux services et routage de sous-réseau, via un conteneur LXC passerelle.</span></li>
-                    <li><strong>Vaultwarden</strong><span>Gestionnaire de mots de passe auto-hébergé, compatible Bitwarden.</span></li>
-                    <li><strong>ntfy</strong><span>Notifications push sur mon iPhone : alertes de supervision et messages des applications.</span></li>
-                    <li><strong>Uptime Kuma</strong><span>Supervision de la disponibilité des services (11 sondes), avec alertes envoyées par ntfy.</span></li>
-                    <li><strong>Nginx Proxy Manager</strong><span>Reverse proxy HTTPS devant les applications web.</span></li>
-                    <li><strong>Dockge</strong><span>Gestion et mise à jour centralisées des stacks Docker Compose.</span></li>
-                    <li><strong>Glances</strong><span>Métriques système en temps réel, reprises dans FOYER.</span></li>
-                </ul>
+                <h3 class="hl-groupe">Réseau et accès</h3>
+                <div class="hl-svc">
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>AdGuard Home</strong><span class="hl-pill">LXC</span><i class="hl-led" style="animation-delay:0.0s"></i></div><p>DNS du réseau et filtrage des publicités et traqueurs.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Tailscale</strong><span class="hl-pill">LXC</span><i class="hl-led" style="animation-delay:0.4s"></i></div><p>VPN mesh chiffré : accès à distance et routage de sous-réseau.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Nginx Proxy Manager</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.8s"></i></div><p>Reverse proxy HTTPS devant les applications web.</p></div>
+                </div>
+                <h3 class="hl-groupe">Applications</h3>
+                <div class="hl-svc">
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>FOYER</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.0s"></i></div><p>Tableau de bord de la maison et du homelab, développé par moi.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Kitchen Assistant</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.4s"></i></div><p>Application de cuisine avec recettes générées par IA, développée par moi.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Vaultwarden</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.8s"></i></div><p>Gestionnaire de mots de passe auto-hébergé, compatible Bitwarden.</p></div>
+                </div>
+                <h3 class="hl-groupe">Supervision et gestion</h3>
+                <div class="hl-svc">
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Uptime Kuma</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.0s"></i></div><p>Supervision de la disponibilité (11 sondes), alertes par ntfy.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>ntfy</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.4s"></i></div><p>Notifications push sur mon iPhone.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Glances</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:0.8s"></i></div><p>Métriques système en temps réel, reprises dans FOYER.</p></div>
+                    <div class="hl-svc__item"><div class="hl-svc__top"><strong>Dockge</strong><span class="hl-pill">Docker</span><i class="hl-led" style="animation-delay:1.2000000000000002s"></i></div><p>Gestion et mise à jour des stacks Docker Compose.</p></div>
+                </div>
             </section>
             <section class="m-section">
                 <header><span class="m-num">04</span><h2>Deux applications développées par moi</h2></header>
-                <div class="m-volets">
-                    <div class="m-volet">
-                        <h3>FOYER, le tableau de bord de la maison</h3>
+                <div class="hl-apps">
+                    <article class="hl-app">
+                        <div class="hl-app__barre"><span class="hl-dots"><i></i><i></i><i></i></span><span class="hl-app__url">foyer</span><span class="hl-app__etat"><i class="hl-led"></i>en ligne</span></div>
+                        <div class="hl-app__corps">
+                        <p class="hl-app__tag">Tableau de bord maison & homelab</p>
+                        <h3>FOYER</h3>
                         <ul>
                             <li>Affiché en permanence sur une <strong>tablette</strong> dans ma chambre (mode nuit automatique après inactivité), accessible sur PC et iPhone via Tailscale.</li>
                             <li>Backend <strong>Node.js</strong> sans dépendance qui interroge les API de Proxmox, Docker, Glances, Uptime Kuma, AdGuard Home, Tailscale et Open-Meteo, avec mises à jour en temps réel.</li>
                             <li>Six vues : Aujourd'hui, Homelab, Services, Serveurs, Réseau, Historique.</li>
-                            <li><strong>Score de santé sur 100</strong> qui retire des points tant que des actions d'exploitation restent ouvertes (sauvegarde externe, DNS de la box…).</li>
+                            <li><strong>Score de santé sur 100</strong> qui retire des points tant que des actions d'exploitation restent ouvertes.</li>
                             <li>Tâches synchronisées avec l'iPhone via les Raccourcis iOS et Siri.</li>
                         </ul>
-                    </div>
-                    <div class="m-volet">
+                        <div class="hl-app__techs"><span class="hl-pill hl-pill--clair">Node.js</span><span class="hl-pill hl-pill--clair">SSE</span><span class="hl-pill hl-pill--clair">API REST</span><span class="hl-pill hl-pill--clair">Tactile</span></div>
+                        </div>
+                    </article>
+                    <article class="hl-app">
+                        <div class="hl-app__barre"><span class="hl-dots"><i></i><i></i><i></i></span><span class="hl-app__url">kitchen</span><span class="hl-app__etat"><i class="hl-led"></i>en ligne</span></div>
+                        <div class="hl-app__corps">
+                        <p class="hl-app__tag">Application de cuisine</p>
                         <h3>Kitchen Assistant</h3>
                         <ul>
                             <li>Application web installable (<strong>PWA</strong>) au design éditorial sur mesure, inspiré de Braun et des carnets culinaires : illustrations SVG dessinées sur mesure, aucun emoji.</li>
                             <li>Génération de recettes cacher par intelligence artificielle (<strong>Google Gemini</strong>).</li>
-                            <li>Gestion du placard (épices, condiments) et bibliothèque filtrable : Bassari, Halavi ou Parvé ; Air Fryer ou gazinière ; Équilibré, High Protein ou Léger.</li>
+                            <li>Placard (épices, condiments) et bibliothèque filtrable : Bassari, Halavi ou Parvé ; Air Fryer ou gazinière ; Équilibré, High Protein ou Léger.</li>
                             <li>Planning hebdomadaire avec gestion automatique du Chabbat.</li>
-                            <li>Déploiement scripté avec sauvegarde de la version en ligne, pour pouvoir revenir en arrière.</li>
+                            <li>Déploiement scripté avec sauvegarde de la version en ligne et retour arrière possible.</li>
                         </ul>
-                    </div>
+                        <div class="hl-app__techs"><span class="hl-pill hl-pill--clair">PWA</span><span class="hl-pill hl-pill--clair">Gemini</span><span class="hl-pill hl-pill--clair">Docker</span><span class="hl-pill hl-pill--clair">JavaScript</span></div>
+                        </div>
+                    </article>
                 </div>
                 <!-- TODO Ruben : ajouter des captures de FOYER (tablette) et de Kitchen Assistant, par exemple :
                 <img src="../images/realisations_pro/foyer.png" alt="Le tableau de bord FOYER sur la tablette">
@@ -217,16 +346,16 @@
             </section>
             <section class="m-section">
                 <header><span class="m-num">05</span><h2>Sauvegardes, mises à jour et surveillance</h2></header>
-                <ul class="m-points">
-                    <li><strong>Sauvegardes</strong><span>Sauvegardes Proxmox (vzdump) planifiées chaque nuit à 3 h de la VM Docker et des conteneurs LXC, sur le SSD NVMe de l'hyperviseur.</span></li>
-                    <li><strong>Mises à jour</strong><span>Mises à jour de sécurité configurées sur les invités Linux ; stacks Docker gérées et mises à jour depuis Dockge.</span></li>
-                    <li><strong>Surveillance matérielle</strong><span>Santé SMART du SSD NVMe, taux d'usure et durée de vie restante, températures du NVMe, du processeur et de la carte mère, affichés en temps réel dans FOYER.</span></li>
-                    <li><strong>Alertes</strong><span>Notifications push ntfy et supervision Uptime Kuma en cas d'indisponibilité d'un service ou d'un nœud.</span></li>
-                </ul>
+                <div class="hl-tuiles">
+                    <div class="hl-tuile hl-tuile--v"><svg class="hl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><p class="hl-tuile__etat">Chaque nuit · 03:00</p><h3>Sauvegardes</h3><p>Sauvegardes Proxmox (vzdump) de la VM Docker et des conteneurs LXC, sur le SSD NVMe de l'hyperviseur.</p></div>
+                    <div class="hl-tuile hl-tuile--c"><svg class="hl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 20v-4h-4"/></svg><p class="hl-tuile__etat">Automatisées</p><h3>Mises à jour</h3><p>Mises à jour de sécurité sur les invités Linux ; stacks Docker gérées et mises à jour depuis Dockge.</p></div>
+                    <div class="hl-tuile hl-tuile--g"><svg class="hl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><p class="hl-tuile__etat">SMART OK</p><h3>Surveillance matérielle</h3><p>Santé SMART et usure du SSD NVMe, températures du NVMe, du processeur et de la carte mère, en temps réel dans FOYER.</p></div>
+                    <div class="hl-tuile hl-tuile--o"><svg class="hl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><p class="hl-tuile__etat">Push sur iPhone</p><h3>Alertes</h3><p>Notifications ntfy et supervision Uptime Kuma en cas d'indisponibilité d'un service ou d'un nœud.</p></div>
+                </div>
             </section>
             <section class="m-section">
                 <header><span class="m-num">06</span><h2>Exploitation et optimisation</h2></header>
-                <ol class="m-etapes">
+                <ol class="m-etapes hl-etapes">
                     <li><h3>Nettoyage et économie de ressources</h3><p>Suppression de trois services inutilisés (ancien tableau de bord Homepage, Immich, Paperless-ngx), données archivées, et réorganisation de la stack : la RAM utilisée par la VM Docker est descendue autour de 1,5 Go, soit plus de 2 Go libérés.</p></li>
                     <li><h3>Supervision sans fausses alertes</h3><p>Sondes désactivées avant chaque arrêt de service, base de supervision sauvegardée avant modification, ajout d'une sonde pour la supervision elle-même.</p></li>
                     <li><h3>Score de santé réaliste</h3><p>Pénalités calculées selon l'état réel : absence de sauvegarde externe, taux de filtrage DNS, état du VPN et des appareils connectés.</p></li>
@@ -235,15 +364,15 @@
             </section>
             <section class="m-section">
                 <header><span class="m-num">07</span><h2>Prochaines étapes</h2></header>
-                <ul class="m-points">
-                    <li><strong>Sauvegarde externe</strong><span>Brancher un disque USB et automatiser la copie des sauvegardes hors du SSD principal (le script de copie est déjà prêt).</span></li>
-                    <li><strong>DNS du réseau</strong><span>Déclarer AdGuard Home comme DNS dans la box pour filtrer tout le réseau local. Il n'est configuré pour l'instant que sur mes appareils, pour éviter toute coupure à la maison pendant une maintenance.</span></li>
+                <ul class="hl-todo">
+                    <li><span class="hl-case" aria-hidden="true"></span><div><strong>Sauvegarde externe</strong><p>Brancher un disque USB et automatiser la copie des sauvegardes hors du SSD principal (le script de copie est déjà prêt).</p></div><span class="hl-pill hl-pill--todo">À faire</span></li>
+                    <li><span class="hl-case" aria-hidden="true"></span><div><strong>DNS du réseau</strong><p>Déclarer AdGuard Home comme DNS dans la box pour filtrer tout le réseau local. Il n'est configuré pour l'instant que sur mes appareils, pour éviter toute coupure à la maison pendant une maintenance.</p></div><span class="hl-pill hl-pill--todo">À faire</span></li>
                 </ul>
             </section>
             </article>
 
-        <aside class="m-fiche" aria-label="Fiche projet">
-            <h2>Fiche projet</h2>
+        <aside class="m-fiche hl-fiche" aria-label="Fiche projet">
+            <h2><i class="hl-led"></i>Fiche projet</h2>
             <dl>
                     <dt>Type</dt><dd>Projet personnel</dd>
                     <dt>Matériel</dt><dd>Dell OptiPlex 3000 : Celeron N5105 (4 cœurs), 16 Go de RAM, SSD NVMe 512 Go</dd>
