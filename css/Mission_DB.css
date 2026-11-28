@@ -75,6 +75,11 @@ body {
   margin-bottom: 18px;
 }
 
+.m-hero h1,
+.m-section h2 {
+  hyphens: manual;
+}
+
 .m-hero h1 {
   font-size: clamp(2rem, calc(1rem + 3vw), 3.4rem);
   font-weight: 700;
