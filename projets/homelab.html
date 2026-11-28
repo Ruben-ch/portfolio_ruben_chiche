@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <title>Homelab Proxmox : services auto-hébergés et tableau de bord FOYER - Ruben CHICHE</title>
-    <meta name="description" content="Mon homelab : un Dell OptiPlex 3000 sous Proxmox avec AdGuard Home, Tailscale, une dizaine de services Docker, une supervision avec alertes et FOYER, un tableau de bord fait maison." />
+    <meta name="description" content="Mon homelab : un Dell OptiPlex 3000 sous Proxmox VE 9.2 avec AdGuard Home, Tailscale, des services Docker, des sauvegardes nocturnes, une supervision matérielle et FOYER, un tableau de bord fait maison." />
     <!-- Open Graph (aperçu lors du partage du lien) -->
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Portfolio de Ruben CHICHE" />
     <meta property="og:title" content="Homelab Proxmox : services auto-hébergés et tableau de bord FOYER - Ruben CHICHE" />
-    <meta property="og:description" content="Mon homelab : un Dell OptiPlex 3000 sous Proxmox avec AdGuard Home, Tailscale, une dizaine de services Docker, une supervision avec alertes et FOYER, un tableau de bord fait maison." />
+    <meta property="og:description" content="Mon homelab : un Dell OptiPlex 3000 sous Proxmox VE 9.2 avec AdGuard Home, Tailscale, des services Docker, des sauvegardes nocturnes, une supervision matérielle et FOYER, un tableau de bord fait maison." />
     <meta property="og:url" content="https://ruben-ch.github.io/portfolio_ruben_chiche/projets/homelab.html" />
     <meta property="og:image" content="https://ruben-ch.github.io/portfolio_ruben_chiche/images/Acceuil/Hand-reseau.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,6 +30,10 @@
                 radial-gradient(circle at 85% 20%, rgba(46, 164, 79, 0.35), transparent 45%),
                 linear-gradient(120deg, #0f1c14 0%, #14281c 55%, #1b3a28 100%);
         }
+
+        /* 4 chiffres clés sur une seule ligne en bureau */
+        .m-chiffres { grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); }
+        .m-chiffres div { padding: 20px 16px; }
 
         /* --- Schéma d'architecture --- */
         .lab { display: grid; gap: 0; margin-top: 6px; }
@@ -62,6 +66,7 @@
         }
         .lab-invite strong { color: var(--encre); }
         .lab-invite span { font-size: 0.88rem; line-height: 1.45; }
+        .lab-invite small { font-size: 0.78rem; font-weight: 600; color: #8a949e; font-variant-numeric: tabular-nums; }
         .lab-invite--vm ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
         .lab-invite--vm li {
             padding: 4px 10px; border-radius: 3px; background: #fff; border: 1px solid var(--filet);
@@ -123,11 +128,12 @@
             <section class="m-section">
                 <header><span class="m-num">01</span><h2>En bref</h2></header>
                 <p>Mon homelab est l'infrastructure que j'administre chez moi, en dehors de l'école et de l'entreprise. Un mini PC <strong>Dell OptiPlex 3000</strong> (client léger) y fait tourner l'hyperviseur <strong>Proxmox VE</strong>, qui héberge des conteneurs LXC et une machine virtuelle Docker.</p>
-                <p>J'y pratique au quotidien la virtualisation, le DNS, les VPN, la supervision et le déploiement d'applications, dont deux que j'ai développées moi-même.</p>
+                <p>J'y pratique au quotidien la virtualisation, le DNS, les VPN, les sauvegardes, la supervision matérielle et le déploiement d'applications, dont deux que j'ai développées moi-même.</p>
                 <dl class="m-chiffres">
                     <div><dt>9</dt><dd>services en production</dd></div>
                     <div><dt>3</dt><dd>machines virtualisées (2 LXC, 1 VM)</dd></div>
-                    <div><dt>−2,1 Go</dt><dd>de RAM libérés sur la VM après optimisation</dd></div>
+                    <div><dt>+2 Go</dt><dd>de RAM libérés sur la VM après optimisation</dd></div>
+                    <div><dt>03:00</dt><dd>sauvegarde automatique chaque nuit</dd></div>
                 </dl>
             </section>
             <section class="m-section">
@@ -140,21 +146,24 @@
                     </div>
                     <div class="lab-lien">VPN mesh Tailscale · HTTPS privé</div>
                     <div class="lab-hote">
-                        <div class="lab-hote__titre"><strong>Dell OptiPlex 3000</strong><span>Hyperviseur Proxmox VE</span></div>
+                        <div class="lab-hote__titre"><strong>Dell OptiPlex 3000</strong><span>Proxmox VE 9.2 · Celeron N5105 4 cœurs · 16 Go · SSD NVMe 512 Go</span></div>
                         <div class="lab-invites">
                             <div class="lab-invite">
                                 <em>LXC</em>
                                 <strong>AdGuard Home</strong>
-                                <span>DNS et filtrage du réseau</span>
+                                <span>DNS et filtrage</span>
+                                <small>1 vCPU · 512 Mo</small>
                             </div>
                             <div class="lab-invite">
                                 <em>LXC</em>
                                 <strong>Passerelle Tailscale</strong>
-                                <span>Accès distant et publication des services</span>
+                                <span>VPN et routage de sous-réseau</span>
+                                <small>1 vCPU · 256 Mo</small>
                             </div>
                             <div class="lab-invite lab-invite--vm">
                                 <em>VM Debian · Docker</em>
                                 <strong>Services conteneurisés</strong>
+                                <small>3 vCPU · 6 Go</small>
                                 <ul>
                                     <li>FOYER</li><li>Kitchen Assistant</li><li>Vaultwarden</li><li>ntfy</li>
                                     <li>Uptime Kuma</li><li>Nginx Proxy Manager</li><li>Dockge</li><li>Glances</li>
@@ -163,18 +172,19 @@
                         </div>
                     </div>
                 </div>
-                <p style="margin-top:22px;">Aucun service n'est exposé directement sur Internet : tout passe par le réseau privé Tailscale, qui publie les applications en HTTPS uniquement pour mes appareils.</p>
+                <p style="margin-top:22px;">Aucun port n'est ouvert sur la box : tout l'accès externe passe par le réseau privé et chiffré Tailscale, et les applications sont servies en HTTPS derrière Nginx Proxy Manager.</p>
             </section>
             <section class="m-section">
                 <header><span class="m-num">03</span><h2>Les services</h2></header>
                 <ul class="m-points">
                     <li><strong>AdGuard Home</strong><span>DNS du réseau et filtrage des publicités et traqueurs, dans un conteneur LXC dédié.</span></li>
-                    <li><strong>Tailscale</strong><span>VPN mesh chiffré : accès à distance à tous les services et publication en HTTPS privé, via un conteneur LXC passerelle.</span></li>
+                    <li><strong>Tailscale</strong><span>VPN mesh chiffré : accès à distance aux services et routage de sous-réseau, via un conteneur LXC passerelle.</span></li>
                     <li><strong>Vaultwarden</strong><span>Gestionnaire de mots de passe auto-hébergé, compatible Bitwarden.</span></li>
                     <li><strong>ntfy</strong><span>Notifications push sur mon iPhone : alertes de supervision et messages des applications.</span></li>
                     <li><strong>Uptime Kuma</strong><span>Supervision de la disponibilité des services (11 sondes), avec alertes envoyées par ntfy.</span></li>
-                    <li><strong>Nginx Proxy Manager</strong><span>Reverse proxy devant les applications web.</span></li>
-                    <li><strong>Dockge et Glances</strong><span>Gestion des stacks Docker Compose et métriques système en temps réel.</span></li>
+                    <li><strong>Nginx Proxy Manager</strong><span>Reverse proxy HTTPS devant les applications web.</span></li>
+                    <li><strong>Dockge</strong><span>Gestion et mise à jour centralisées des stacks Docker Compose.</span></li>
+                    <li><strong>Glances</strong><span>Métriques système en temps réel, reprises dans FOYER.</span></li>
                 </ul>
             </section>
             <section class="m-section">
@@ -183,19 +193,20 @@
                     <div class="m-volet">
                         <h3>FOYER, le tableau de bord de la maison</h3>
                         <ul>
-                            <li>Affiché en permanence sur une <strong>tablette</strong> dans ma chambre et consultable sur iPhone.</li>
-                            <li>Serveur <strong>Node.js 22</strong> sans dépendance, mises à jour en temps réel (Server-Sent Events).</li>
-                            <li>Six onglets : Aujourd'hui, Homelab, Services, Serveurs, Réseau, Historique.</li>
-                            <li>Météo détaillée (Open-Meteo), liste de tâches synchronisée avec l'iPhone, état des services et score de santé du homelab.</li>
-                            <li>Interface tactile : zones de 42 px minimum, mode nuit, retour automatique à l'accueil.</li>
+                            <li>Affiché en permanence sur une <strong>tablette</strong> dans ma chambre (mode nuit automatique après inactivité), accessible sur PC et iPhone via Tailscale.</li>
+                            <li>Backend <strong>Node.js</strong> sans dépendance qui interroge les API de Proxmox, Docker, Glances, Uptime Kuma, AdGuard Home, Tailscale et Open-Meteo, avec mises à jour en temps réel.</li>
+                            <li>Six vues : Aujourd'hui, Homelab, Services, Serveurs, Réseau, Historique.</li>
+                            <li><strong>Score de santé sur 100</strong> qui retire des points tant que des actions d'exploitation restent ouvertes (sauvegarde externe, DNS de la box…).</li>
+                            <li>Tâches synchronisées avec l'iPhone via les Raccourcis iOS et Siri.</li>
                         </ul>
                     </div>
                     <div class="m-volet">
                         <h3>Kitchen Assistant</h3>
                         <ul>
-                            <li>Application web de cuisine conteneurisée, installable sur téléphone (PWA).</li>
-                            <li>Recettes générées par intelligence artificielle (<strong>Gemini</strong>) à partir de ce qu'il y a dans le frigo et le placard.</li>
-                            <li>Gestion du placard, planning des repas et historique.</li>
+                            <li>Application web installable (<strong>PWA</strong>) au design éditorial sur mesure, inspiré de Braun et des carnets culinaires : illustrations SVG dessinées sur mesure, aucun emoji.</li>
+                            <li>Génération de recettes cacher par intelligence artificielle (<strong>Google Gemini</strong>).</li>
+                            <li>Gestion du placard (épices, condiments) et bibliothèque filtrable : Bassari, Halavi ou Parvé ; Air Fryer ou gazinière ; Équilibré, High Protein ou Léger.</li>
+                            <li>Planning hebdomadaire avec gestion automatique du Chabbat.</li>
                             <li>Déploiement scripté avec sauvegarde de la version en ligne, pour pouvoir revenir en arrière.</li>
                         </ul>
                     </div>
@@ -206,22 +217,29 @@
                 -->
             </section>
             <section class="m-section">
-                <header><span class="m-num">05</span><h2>Exploitation et optimisation</h2></header>
+                <header><span class="m-num">05</span><h2>Sauvegardes, mises à jour et surveillance</h2></header>
+                <ul class="m-points">
+                    <li><strong>Sauvegardes</strong><span>Sauvegardes Proxmox (vzdump) planifiées chaque nuit à 3 h de la VM Docker et des conteneurs LXC, sur le SSD NVMe de l'hyperviseur.</span></li>
+                    <li><strong>Mises à jour</strong><span>Mises à jour de sécurité configurées sur les invités Linux ; stacks Docker gérées et mises à jour depuis Dockge.</span></li>
+                    <li><strong>Surveillance matérielle</strong><span>Santé SMART du SSD NVMe, taux d'usure et durée de vie restante, températures du NVMe, du processeur et de la carte mère, affichés en temps réel dans FOYER.</span></li>
+                    <li><strong>Alertes</strong><span>Notifications push ntfy et supervision Uptime Kuma en cas d'indisponibilité d'un service ou d'un nœud.</span></li>
+                </ul>
+            </section>
+            <section class="m-section">
+                <header><span class="m-num">06</span><h2>Exploitation et optimisation</h2></header>
                 <ol class="m-etapes">
-                    <li><h3>Nettoyage et économie de ressources</h3><p>Suppression de trois services peu utilisés (Homepage, Immich, Paperless), données archivées et non supprimées : la RAM utilisée par la VM Docker est passée d'environ 3,5 Go à 1,5 Go.</p></li>
+                    <li><h3>Nettoyage et économie de ressources</h3><p>Suppression de trois services inutilisés (ancien tableau de bord Homepage, Immich, Paperless-ngx), données archivées, et réorganisation de la stack : la RAM utilisée par la VM Docker est descendue autour de 1,5 Go, soit plus de 2 Go libérés.</p></li>
                     <li><h3>Supervision sans fausses alertes</h3><p>Sondes désactivées avant chaque arrêt de service, base de supervision sauvegardée avant modification, ajout d'une sonde pour la supervision elle-même.</p></li>
                     <li><h3>Score de santé réaliste</h3><p>Pénalités calculées selon l'état réel : absence de sauvegarde externe, taux de filtrage DNS, état du VPN et des appareils connectés.</p></li>
                     <li><h3>Déploiements maîtrisés</h3><p>Vérification de la syntaxe avant mise en ligne, sauvegarde de la version précédente et retour arrière possible.</p></li>
                 </ol>
             </section>
             <section class="m-section">
-                <header><span class="m-num">06</span><h2>Prochaines étapes</h2></header>
+                <header><span class="m-num">07</span><h2>Prochaines étapes</h2></header>
                 <ul class="m-points">
-                    <li><strong>Sauvegardes</strong><span>Brancher un disque USB pour des sauvegardes Proxmox planifiées des VM et conteneurs.</span></li>
-                    <li><strong>DNS du réseau</strong><span>Faire passer tous les appareils de la maison par AdGuard Home en le déclarant comme DNS de la box.</span></li>
+                    <li><strong>Sauvegarde externe</strong><span>Brancher un disque USB et automatiser la copie des sauvegardes hors du SSD principal (le script de copie est déjà prêt).</span></li>
+                    <li><strong>DNS du réseau</strong><span>Déclarer AdGuard Home comme DNS dans la box pour filtrer tout le réseau local. Il n'est configuré pour l'instant que sur mes appareils, pour éviter toute coupure à la maison pendant une maintenance.</span></li>
                 </ul>
-                <!-- TODO Ruben : mettre à jour cette section quand les sauvegardes et le DNS seront en place
-                     (et ajouter, si tu les as faits, les mises à jour automatiques et la surveillance SMART) -->
             </section>
             </article>
 
@@ -229,12 +247,13 @@
             <h2>Fiche projet</h2>
             <dl>
                     <dt>Type</dt><dd>Projet personnel</dd>
-                    <dt>Matériel</dt><dd>Dell OptiPlex 3000 (client léger)</dd>
-                    <dt>Hyperviseur</dt><dd>Proxmox VE</dd>
+                    <dt>Matériel</dt><dd>Dell OptiPlex 3000 : Celeron N5105 (4 cœurs), 16 Go de RAM, SSD NVMe 512 Go</dd>
+                    <dt>Hyperviseur</dt><dd>Proxmox VE 9.2</dd>
                     <dt>Virtualisation</dt><dd>2 conteneurs LXC, 1 VM Debian (Docker)</dd>
-                    <dt>Réseau</dt><dd>AdGuard Home, VPN mesh Tailscale</dd>
-                    <dt>Supervision</dt><dd>Uptime Kuma, alertes ntfy</dd>
-                    <dt>Développement</dt><dd>Node.js, JavaScript, PWA</dd>
+                    <dt>Réseau</dt><dd>AdGuard Home, VPN mesh Tailscale, aucun port ouvert</dd>
+                    <dt>Sauvegardes</dt><dd>vzdump chaque nuit à 3 h</dd>
+                    <dt>Supervision</dt><dd>Uptime Kuma, ntfy, SMART et températures</dd>
+                    <dt>Développement</dt><dd>Node.js, JavaScript, PWA, IA Gemini</dd>
             </dl>
             <a class="m-retour" href="../realisations_pro.html#personnels">← Toutes mes réalisations</a>
         </aside>
